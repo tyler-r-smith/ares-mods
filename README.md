@@ -21,8 +21,12 @@ automatically, and players get the change the next time they open **Ares Mods** 
 **Update Mods**. Don't edit `ares-mods.json` on the release by hand: the next merge replaces it.
 
 ## Updating the app itself
-Merging does **not** release a new version of the app. See
-[`updater/README.md`](updater/README.md) for building one and attaching it to the release.
+Raise `version` in [`updater/package.json`](updater/package.json) in the pull request. When it is
+merged, GitHub builds the Mac and Windows apps, signs the Mac one and attaches both to the latest
+release, and installed copies update themselves. Merges that leave the version alone release nothing.
+
+The signing secrets are in the `app-release` environment, which only `main` can use. To build by
+hand instead, see [`updater/README.md`](updater/README.md).
 
 ## Optional mods
 Mods that are **nice to have but not required** live in [`optional-mods/`](optional-mods/),
