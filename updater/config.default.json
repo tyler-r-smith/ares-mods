@@ -1,0 +1,16 @@
+{
+  "//": "Edit owner/repo to point at the GitHub repo whose Releases hold the mod jars.",
+  "owner": "tyler-r-smith",
+  "repo": "ares-mods",
+  "//token": "Only needed if the repo is PRIVATE. A GitHub fine-grained PAT with read-only Contents access. Leave empty for public repos.",
+  "token": "",
+  "//modsDir": "Empty = use the default Minecraft mods folder (macOS: ~/Library/Application Support/minecraft/mods, Windows: %APPDATA%\\.minecraft\\mods).",
+  "modsDir": "",
+  "//mcVersion": "Fallback Minecraft version, used only when the latest release has no ares-mods.json manifest. Releases with a manifest list their own versions, one mods folder each.",
+  "mcVersion": "26.2",
+  "//installFabric": "Set false to leave Fabric Loader alone and only sync mods.",
+  "installFabric": true,
+  "//modrinthMods": "Modrinth project slugs to install alongside our own jars. Used for mods we are not licensed to re-host ourselves: Axiom is All Rights Reserved, and Entity Culling ships under the tr7zw Protective Licence, which grants use/modify/compile but never distribution. Downloaded from Modrinth's CDN and hash-checked.",
+  "modrinthMods": ["axiom", "entityculling", "journeymap"],
+  "autoSyncOnLaunch": true
+}
