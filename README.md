@@ -1,21 +1,28 @@
 # Ares Mods
 
-Minecraft mod distribution for the family server (**ares**, Fabric **26.2**).
+Minecraft mod distribution for the family server (**ares**, Fabric **26.2** and **26.3**).
 
-The **Ares Mods** desktop app reads this repo's **latest Release** and installs
-every `.jar` attached to it into each player's Minecraft `mods` folder — so
-publishing a new release here updates everyone automatically.
+The **Ares Mods** desktop app reads the mods list on this repo's **latest Release**
+and installs those mods into each player's Minecraft folder. The app's own source is
+in [`updater/`](updater/).
 
-## What's in the current release
-- **`randomclock-1.0.0.jar`** — Random Redstone Clock: a block that emits a
-  redstone pulse at seeded-random intervals (blocks sharing a seed pulse in sync).
-  Right-click to configure.
-- **`fabric-api-0.155.2+26.2.jar`** — required Fabric API for MC 26.2.
-- **`Ares Mods-*.dmg`** — the macOS updater app itself (universal: Intel + Apple Silicon).
+## Changing the mods
+[`mods/ares-mods.json`](mods/ares-mods.json) lists the mods for each Minecraft version.
+To add or update one, open a pull request that:
 
-## Publishing an update
-Cut a new Release and attach the updated jars (keep Fabric API attached so it
-stays matched to the servers). Players open **Ares Mods** and press **Update Mods**.
+1. adds the jar at `mods/<minecraft version>/`, for example `mods/26.3/randomclock-1.12.0.jar`;
+2. puts its file name in `ares-mods.json`, **replacing** the old version's name.
+
+To remove a mod, delete its name from the list (and its jar, if it is in `mods/`).
+
+The pull request is checked for mistakes that would stop Minecraft from starting, such as
+a missing file or two versions of one mod. Once Tyler merges it, the releases are updated
+automatically, and players get the change the next time they open **Ares Mods** or press
+**Update Mods**. Don't edit `ares-mods.json` on the release by hand: the next merge replaces it.
+
+## Updating the app itself
+Merging does **not** release a new version of the app. See
+[`updater/README.md`](updater/README.md) for building one and attaching it to the release.
 
 ## Optional mods
 Mods that are **nice to have but not required** live in [`optional-mods/`](optional-mods/),
