@@ -1,0 +1,220 @@
+<title>Ares Mods — First-Time Setup</title>
+<style>
+  :root {
+    --ground: #f4f2ea;
+    --surface: #ffffff;
+    --surface-2: #ece9df;
+    --ink: #23281f;
+    --muted: #6c7268;
+    --line: #e2ded2;
+    --grass: #3f9256;
+    --grass-deep: #2f7343;
+    --dirt: #8a6a4a;
+    --redstone: #c2463b;
+    --redstone-bg: #f6e6e2;
+    --redstone-line: #e6c3bc;
+    --shadow: 0 1px 2px rgba(35,40,31,.06), 0 8px 24px rgba(35,40,31,.06);
+    --font-display: 800 1em/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #15180f;
+      --surface: #20241a;
+      --surface-2: #2a2e21;
+      --ink: #eceadf;
+      --muted: #9aa08d;
+      --line: #343829;
+      --grass: #5cb86e;
+      --grass-deep: #4a9e5c;
+      --dirt: #b48b62;
+      --redstone: #e46c60;
+      --redstone-bg: #35211e;
+      --redstone-line: #563029;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f4f2ea; --surface: #ffffff; --surface-2: #ece9df; --ink: #23281f;
+    --muted: #6c7268; --line: #e2ded2; --grass: #3f9256; --grass-deep: #2f7343;
+    --dirt: #8a6a4a; --redstone: #c2463b; --redstone-bg: #f6e6e2; --redstone-line: #e6c3bc;
+    --shadow: 0 1px 2px rgba(35,40,31,.06), 0 8px 24px rgba(35,40,31,.06);
+  }
+  :root[data-theme="dark"] {
+    --ground: #15180f; --surface: #20241a; --surface-2: #2a2e21; --ink: #eceadf;
+    --muted: #9aa08d; --line: #343829; --grass: #5cb86e; --grass-deep: #4a9e5c;
+    --dirt: #b48b62; --redstone: #e46c60; --redstone-bg: #35211e; --redstone-line: #563029;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 660px; margin: 0 auto; padding: 40px 22px 64px; }
+
+  /* Header */
+  .head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .logo {
+    width: 54px; height: 54px; flex: none; border-radius: 13px;
+    background: linear-gradient(150deg, var(--grass), var(--grass-deep));
+    display: grid; place-items: center; font-size: 28px;
+    box-shadow: var(--shadow);
+  }
+  h1 { font: var(--font-display); font-size: 30px; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .sub { color: var(--muted); font-size: 15px; margin-top: 3px; }
+
+  .prereq {
+    margin: 22px 0 30px; padding: 14px 16px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    font-size: 14.5px; color: var(--ink);
+  }
+  .prereq b { color: var(--grass-deep); }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 18px; }
+  .step {
+    display: grid; grid-template-columns: 42px 1fr; gap: 16px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .num {
+    width: 42px; height: 42px; border-radius: 11px; flex: none;
+    background: var(--grass); color: #fff;
+    font: var(--font-display); font-size: 20px;
+    display: grid; place-items: center; font-variant-numeric: tabular-nums;
+  }
+  .step h2 { font-size: 19px; margin: 3px 0 6px; letter-spacing: -.01em; text-wrap: balance; }
+  .step p { margin: 0 0 8px; }
+  .step p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  kbd {
+    font-family: var(--font-mono); font-size: .84em;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px; white-space: nowrap;
+  }
+  .btn-inline {
+    display: inline-block; font-weight: 700; font-size: .9em;
+    background: var(--grass); color: #fff; border-radius: 7px; padding: 2px 10px;
+  }
+
+  /* The caution step */
+  .step.caution { background: var(--redstone-bg); border-color: var(--redstone-line); }
+  .step.caution .num { background: var(--redstone); }
+  .step.caution h2 { color: var(--redstone); }
+  ol.mini { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 9px; }
+  ol.mini li { padding-left: 3px; }
+
+  /* Little UI mockups */
+  .mock {
+    margin: 12px 0 4px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+    max-width: 100%;
+  }
+  .mock-bar { display: flex; gap: 6px; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+  .mock-body { padding: 16px; text-align: center; }
+  .mock-ico { width: 40px; height: 40px; border-radius: 9px; margin: 0 auto 10px; background: linear-gradient(150deg, var(--grass), var(--grass-deep)); display: grid; place-items: center; font-size: 21px; }
+  .mock-title { font-weight: 700; font-size: 14.5px; margin-bottom: 3px; }
+  .mock-text { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .mock-row { display: flex; gap: 8px; justify-content: center; margin-top: 13px; }
+  .mock-btn { font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
+  .mock-btn.blue { background: #3f7bd6; border-color: #3f7bd6; color: #fff; }
+  .mock-btn.green { background: var(--grass); border-color: var(--grass); color: #fff; }
+
+  .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; text-align: left; }
+  .settings-row .st-txt { font-size: 12.8px; color: var(--ink); }
+  .settings-row .st-txt small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+  /* Finish */
+  .finish {
+    margin-top: 26px; padding: 22px; border-radius: 16px; text-align: center;
+    background: linear-gradient(150deg, var(--grass), var(--grass-deep)); color: #fff;
+    box-shadow: var(--shadow);
+  }
+  .finish h2 { margin: 0 0 4px; font-size: 20px; }
+  .finish p { margin: 0; opacity: .92; font-size: 15px; }
+  .foot { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 26px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step, .finish, .prereq { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+    .steps .step:nth-child(2) { animation-delay: .05s; }
+    .steps .step:nth-child(3) { animation-delay: .1s; }
+    .steps .step:nth-child(4) { animation-delay: .15s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="logo">⛏️</div>
+    <div>
+      <h1>Ares Mods — Setup</h1>
+      <div class="sub">Get the family Minecraft mods onto your Mac. About 2 minutes, and you only do it once.</div>
+    </div>
+  </header>
+
+  <div class="prereq">
+    <b>Before you start:</b> you need <b>Minecraft: Java Edition</b> installed, and you should open it once so it finishes setting itself up. Ares Mods takes care of Fabric and the mods for you. If you're not sure, just ask Tyler first.
+  </div>
+
+  <div class="steps">
+
+    <section class="step">
+      <div class="num">1</div>
+      <div>
+        <h2>Install the app</h2>
+        <p>Download <a href="https://github.com/tyler-r-smith/ares-mods/releases/latest" style="color:var(--grass-deep); font-weight:700;">Ares&nbsp;Mods here</a> (pick the file ending in <b>.dmg</b>), then open it. A window pops up — drag the <b>Ares Mods</b> icon on top of the <b>Applications</b> folder next to it. That's it, it's installed.</p>
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i></div>
+          <div class="mock-body" style="display:flex; align-items:center; justify-content:center; gap:26px;">
+            <div><div class="mock-ico">⛏️</div><div class="mock-text">Ares Mods</div></div>
+            <div style="font-size:22px; color:var(--muted);">→</div>
+            <div><div class="mock-ico" style="background:var(--surface-2); color:var(--muted);">📁</div><div class="mock-text">Applications</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="num">2</div>
+      <div>
+        <h2>Click "Update Mods"</h2>
+        <p><b>Quit the Minecraft launcher first</b> if it's open — Ares Mods can't finish setting things up while it's running. Then press the big green <b>Update Mods</b> button. It sets up Fabric and drops the latest mods into Minecraft for you. Wait for it to say <b>Up to date!</b></p>
+        <p class="muted">If it says <i>"Quit the Minecraft launcher and press Update again"</i>, that's all it means — close the launcher, press the button once more.</p>
+        <div class="mock">
+          <div class="mock-bar"><i></i><i></i><i></i></div>
+          <div class="mock-body">
+            <div class="mock-title" style="margin-bottom:12px;">Ares Mods</div>
+            <span class="mock-btn green" style="font-size:14px; padding:10px 22px;">Update Mods</span>
+            <div class="mock-text" style="margin-top:12px;">✅ Up to date!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="num">3</div>
+      <div>
+        <h2>Play!</h2>
+        <p>Open the normal <b>Minecraft launcher</b>, pick the <b>fabric-loader-26.2</b> profile from the dropdown next to the Play button, and hit <b>Play</b>. The new blocks will be waiting for you in the game.</p>
+        <p class="muted">Ares Mods created that profile for you — you only need to pick it once, and the launcher will remember it.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="finish">
+    <h2>🎉 You're all set</h2>
+    <p>Next time there's an update, just open Ares Mods and press Update Mods again.</p>
+  </div>
+
+  <div class="foot">Stuck on any step? Text Tyler a photo of your screen — he'll sort it out.</div>
+</div>

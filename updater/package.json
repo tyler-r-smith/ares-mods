@@ -1,0 +1,71 @@
+{
+  "name": "ares-mods-updater",
+  "productName": "Ares Mods",
+  "version": "1.3.0",
+  "description": "Keeps the family Minecraft mods up to date from GitHub Releases.",
+  "main": "main.js",
+  "author": "Tyler Smith",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "art.tylersmith.aresmods",
+    "productName": "Ares Mods",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tyler-r-smith",
+        "repo": "ares-mods"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.default.json",
+      "renderer/**/*"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": "universal"
+        },
+        {
+          "target": "zip",
+          "arch": "universal"
+        }
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.icns",
+      "hardenedRuntime": true,
+      "notarize": {
+        "teamId": "UH8744TV4K"
+      }
+    },
+    "artifactName": "AresMods-${version}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon-source.png"
+    },
+    "nsis": {
+      "artifactName": "AresMods-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  }
+}

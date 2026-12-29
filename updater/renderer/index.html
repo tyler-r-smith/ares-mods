@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self';" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Ares Mods</title>
+</head>
+<body>
+  <header>
+    <h1>Ares Mods</h1>
+    <button id="settingsBtn" class="icon" title="Settings">⚙</button>
+  </header>
+
+  <main id="home">
+    <div id="statusCard" class="card">
+      <div id="statusDot" class="dot idle"></div>
+      <div class="status-text">
+        <div id="statusTitle">Ready</div>
+        <div id="statusDetail" class="muted">Press Update to sync your mods.</div>
+      </div>
+    </div>
+
+    <div id="progressWrap" class="progress hidden"><div id="progressBar"></div></div>
+
+    <button id="updateBtn" class="primary">Update Mods</button>
+
+    <div id="appUpdate" class="card hidden">
+      <div class="dot working"></div>
+      <div class="status-text">
+        <div id="appUpdateTitle">Downloading a new version of Ares Mods…</div>
+        <div id="appUpdateDetail" class="muted">You can keep using it meanwhile.</div>
+      </div>
+      <button id="appRestartBtn" class="hidden">Restart to update</button>
+    </div>
+
+    <div class="row">
+      <button id="launchBtn">▶ Launch Minecraft</button>
+      <button id="folderBtn">Open Mods Folder</button>
+    </div>
+
+    <section class="list">
+      <div class="list-head">Installed mods</div>
+      <ul id="modList"><li class="muted">Nothing synced yet.</li></ul>
+    </section>
+  </main>
+
+  <section id="settings" class="hidden">
+    <h2>Settings</h2>
+    <label>GitHub owner
+      <input id="owner" type="text" placeholder="your-github-username" />
+    </label>
+    <label>Repository
+      <input id="repo" type="text" placeholder="minecraft-mods" />
+    </label>
+    <label>Access token <span class="muted">(only for private repos)</span>
+      <input id="token" type="password" placeholder="leave blank for public repos" />
+    </label>
+    <label>Mods folder <span class="muted">(blank = default Minecraft folder)</span>
+      <input id="modsDir" type="text" placeholder="the Minecraft mods folder" />
+    </label>
+    <label class="check">
+      <input id="autoSync" type="checkbox" /> Check for updates automatically on launch
+    </label>
+    <div class="row">
+      <button id="saveBtn" class="primary">Save</button>
+      <button id="backBtn">Back</button>
+    </div>
+  </section>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
