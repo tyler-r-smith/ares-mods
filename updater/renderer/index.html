@@ -13,6 +13,11 @@
     <button id="settingsBtn" class="icon" title="Settings">⚙</button>
   </header>
 
+  <nav id="tabs" class="tabs">
+    <button id="tabMine" class="tab active">My Mods</button>
+    <button id="tabOptional" class="tab">Optional Mods</button>
+  </nav>
+
   <main id="home">
     <div id="statusCard" class="card">
       <div id="statusDot" class="dot idle"></div>
@@ -45,6 +50,23 @@
       <ul id="modList"><li class="muted">Nothing synced yet.</li></ul>
     </section>
   </main>
+
+  <section id="optional" class="hidden">
+    <div class="card">
+      <div id="optDot" class="dot idle"></div>
+      <div class="status-text">
+        <div id="optTitle">Extras you can add</div>
+        <div id="optDetail" class="muted">Not needed to play. Add what you like, then restart Minecraft.</div>
+      </div>
+      <button id="optRefreshBtn" class="icon" title="Refresh">&#x27F3;</button>
+    </div>
+
+    <div id="optVersions" class="row versions hidden"></div>
+
+    <ul id="optList"><li class="muted">Loading…</li></ul>
+
+    <button id="optShareBtn" class="link">Want to share a mod? Upload it on GitHub &#x2197;</button>
+  </section>
 
   <section id="settings" class="hidden">
     <h2>Settings</h2>

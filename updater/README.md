@@ -126,6 +126,29 @@ the person presses *Restart to update*). Bump `version` in package.json for
 every build you attach, or installed apps will not see it as newer. The
 check skips pre-releases, so a `mods-26.3`-style pre-release never triggers it.
 
+## Optional Mods tab (1.4.0+)
+
+The app has two tabs: **My Mods** (the required mods, same as before) and
+**Optional Mods**. The Optional Mods tab lists the jars in
+`optional-mods/<mc version>/` in this repo, along with the description and
+"needs" columns from that folder's `README.md` table. People can pick what
+they want with **Install**, **Update** or **Remove**.
+
+- Nothing is installed automatically, and *Update Mods* never touches optional jars.
+- Downloads are checked against GitHub's file hash before they are saved.
+- **Remove** only deletes jars the app installed from this tab. It tracks
+  them in a separate `optional.json` file.
+- A new version with a new file name (`zoom-1.0.jar` → `zoom-1.1.jar`) shows
+  as **Update** and replaces the old jar. If Minecraft is open, nothing is changed.
+- A mod that's been removed from the repo stays listed with a **Remove** button
+  until the person removes it.
+- If a different version of the same mod is already in the mods folder, the
+  install is blocked, because two copies of one mod stop Minecraft from starting.
+- When several Minecraft versions are set up, a version picker appears.
+
+To share a mod, upload the jar to `optional-mods/<version>/` and add a row to
+that folder's README table.
+
 ## Private repo (optional)
 
 If the mods repo is private, create a GitHub **fine-grained personal access
@@ -136,4 +159,6 @@ app's Settings → *Access token*. Public repos need no token.
 
 - It only removes jars **it installed itself** (tracked in its own
   `installed.json`). Any other mods a person added by hand are left alone.
+- Optional mods are only added or removed when someone clicks a button in the
+  Optional Mods tab.
 - It never modifies the game, launcher profiles, or accounts.

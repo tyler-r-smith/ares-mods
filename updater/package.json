@@ -1,7 +1,7 @@
 {
   "name": "ares-mods-updater",
   "productName": "Ares Mods",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Keeps the family Minecraft mods up to date from GitHub Releases.",
   "main": "main.js",
   "author": "Tyler Smith",
@@ -23,6 +23,7 @@
     ],
     "files": [
       "main.js",
+      "optional.js",
       "preload.js",
       "config.default.json",
       "renderer/**/*"
