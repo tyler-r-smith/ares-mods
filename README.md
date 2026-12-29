@@ -16,3 +16,8 @@ publishing a new release here updates everyone automatically.
 ## Publishing an update
 Cut a new Release and attach the updated jars (keep Fabric API attached so it
 stays matched to the servers). Players open **Ares Mods** and press **Update Mods**.
+
+## Optional mods
+Mods that are **nice to have but not required** live in [`optional-mods/`](optional-mods/),
+one folder per Minecraft version. The Ares Mods app never installs anything from there;
+download what you like by hand. See the [optional mods guide](optional-mods/README.md).
