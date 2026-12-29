@@ -7,6 +7,7 @@ const os = require('os');
 const https = require('https');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
+const optional = require('./optional');
 
 // ---------------------------------------------------------------------------
 // Config + small state files (live in the app's per-user data dir).
@@ -706,6 +707,61 @@ function installedNames(installedAll) {
 }
 
 // ---------------------------------------------------------------------------
+// Optional mods (the Optional Mods tab). The logic lives in optional.js; this
+// works out which Minecraft versions and mods folders apply, the same way a
+// sync does, and keeps the tab's own ledger. That ledger is separate from
+// installed.json, so syncMods() never removes or replaces optional jars.
+// ---------------------------------------------------------------------------
+
+function loadOptionalLedger() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(userDataPath('optional.json'), 'utf8'));
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveOptionalLedger(ledger) {
+  fs.writeFileSync(userDataPath('optional.json'), JSON.stringify(ledger, null, 2));
+}
+
+// One entry per Minecraft version the latest release sets up (from its
+// ares-mods.json), or the configured version when there is no manifest.
+async function optionalFolders(cfg) {
+  const baseModsDir = resolveModsDir(cfg);
+  const mcDir = path.dirname(baseModsDir);
+  const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/releases/latest`;
+  let manifest = null;
+  try {
+    const release = await getJson(url, ghHeaders(cfg.token));
+    manifest = await loadManifest(release, cfg.token);
+  } catch (_) { /* no release yet: fall back to the configured version */ }
+  if (!manifest) {
+    return [{ mcVersion: String(cfg.mcVersion || '26.2').trim(), modsDirName: 'mods', modsDir: baseModsDir }];
+  }
+  return manifest.versions
+    .filter((v) => String(v.minecraft || '').trim())
+    .map((v) => {
+      const modsDirName = safeFolderName(v.modsDir || 'mods');
+      return {
+        mcVersion: String(v.minecraft).trim(),
+        modsDirName,
+        modsDir: modsDirName === 'mods' ? baseModsDir : path.join(mcDir, modsDirName)
+      };
+    });
+}
+
+let lastOptionalFolders = null;
+
+async function optionalFolderFor(cfg, minecraft) {
+  if (!lastOptionalFolders) lastOptionalFolders = await optionalFolders(cfg);
+  const folder = lastOptionalFolders.find((f) => f.mcVersion === minecraft);
+  if (!folder) throw new Error('Minecraft ' + minecraft + ' is not set up by this app.');
+  return folder;
+}
+
+// ---------------------------------------------------------------------------
 // Updating this app itself.
 //
 // electron-updater reads latest-mac.yml from the latest GitHub release, so a
@@ -796,6 +852,50 @@ ipcMain.handle('open-mods-folder', () => {
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
   return dir;
+});
+
+ipcMain.handle('list-optional', async () => {
+  try {
+    const cfg = loadConfig();
+    lastOptionalFolders = await optionalFolders(cfg);
+    const versions = await optional.listOptional(cfg, lastOptionalFolders, loadOptionalLedger());
+    return { ok: true, versions };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e) };
+  }
+});
+
+ipcMain.handle('install-optional', async (_evt, req) => {
+  try {
+    const cfg = loadConfig();
+    const folder = await optionalFolderFor(cfg, String((req && req.minecraft) || ''));
+    const ledger = loadOptionalLedger();
+    const result = await optional.installOptional(cfg, folder, String((req && req.name) || ''), ledger);
+    saveOptionalLedger(ledger);
+    return { ok: true, action: result.action };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e) };
+  }
+});
+
+ipcMain.handle('remove-optional', async (_evt, req) => {
+  try {
+    const cfg = loadConfig();
+    const folder = await optionalFolderFor(cfg, String((req && req.minecraft) || ''));
+    const ledger = loadOptionalLedger();
+    const result = optional.removeOptional(folder, String((req && req.name) || ''), ledger);
+    saveOptionalLedger(ledger);
+    return { ok: true, action: result.action };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e) };
+  }
+});
+
+// The repo page for optional-mods/, where people share new ones. The URL is
+// built here from the config so the window can't open arbitrary links.
+ipcMain.handle('open-optional-page', () => {
+  const cfg = loadConfig();
+  shell.openExternal(`https://github.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/tree/HEAD/${optional.OPTIONAL_DIR}`);
 });
 
 ipcMain.handle('install-app-update', () => {

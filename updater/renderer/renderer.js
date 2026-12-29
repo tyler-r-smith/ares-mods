@@ -25,7 +25,18 @@ const el = {
   repo: $('repo'),
   token: $('token'),
   modsDir: $('modsDir'),
-  autoSync: $('autoSync')
+  autoSync: $('autoSync'),
+  tabs: $('tabs'),
+  tabMine: $('tabMine'),
+  tabOptional: $('tabOptional'),
+  optional: $('optional'),
+  optDot: $('optDot'),
+  optTitle: $('optTitle'),
+  optDetail: $('optDetail'),
+  optRefreshBtn: $('optRefreshBtn'),
+  optVersions: $('optVersions'),
+  optList: $('optList'),
+  optShareBtn: $('optShareBtn')
 };
 
 function setStatus(state, title, detail) {
@@ -140,6 +151,157 @@ async function doSync() {
   renderModList(s.results, s.installed);
 }
 
+// --- optional mods tab -----------------------------------------------------
+//
+// Mods from the repo's optional-mods/<version>/ folders. Nothing here is
+// installed unless the person clicks Install, and Update Mods never touches
+// them.
+
+let optVersions = [];      // [{ minecraft, modsDir, mods: [...] }]
+let optSelected = null;    // Minecraft version shown
+let optLoaded = false;
+let optBusy = false;
+
+const OPT_BUTTON = {
+  available: { label: 'Install', cls: 'primary' },
+  update: { label: 'Update', cls: 'primary' },
+  installed: { label: 'Remove', cls: '' },
+  present: { label: 'Already added', cls: '', disabled: true },
+  conflict: { label: 'Have another version', cls: '', disabled: true }
+};
+
+function setOptStatus(state, title, detail) {
+  el.optDot.className = 'dot ' + state;
+  el.optTitle.textContent = title;
+  if (detail !== undefined) el.optDetail.textContent = detail;
+}
+
+function showTab(which) {
+  const optionalTab = which === 'optional';
+  el.home.classList.toggle('hidden', optionalTab);
+  el.optional.classList.toggle('hidden', !optionalTab);
+  el.tabMine.classList.toggle('active', !optionalTab);
+  el.tabOptional.classList.toggle('active', optionalTab);
+  if (optionalTab && !optLoaded) loadOptional();
+}
+
+function sizeLabel(bytes) {
+  if (!bytes) return '';
+  return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+function renderOptVersions() {
+  el.optVersions.innerHTML = '';
+  // Only worth a picker when the servers run more than one Minecraft version.
+  el.optVersions.classList.toggle('hidden', optVersions.length < 2);
+  for (const v of optVersions) {
+    const b = document.createElement('button');
+    b.textContent = 'Minecraft ' + v.minecraft;
+    if (v.minecraft === optSelected) b.className = 'active';
+    b.addEventListener('click', () => { optSelected = v.minecraft; renderOptVersions(); renderOptList(); });
+    el.optVersions.appendChild(b);
+  }
+}
+
+function renderOptList() {
+  el.optList.innerHTML = '';
+  const v = optVersions.find((x) => x.minecraft === optSelected);
+  if (!v || !v.mods.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = 'No optional mods for Minecraft ' + (optSelected || '') + ' yet.';
+    el.optList.appendChild(li);
+    return;
+  }
+  for (const mod of v.mods) {
+    const li = document.createElement('li');
+    const info = document.createElement('div');
+    info.className = 'opt-info';
+    const name = document.createElement('div');
+    name.className = 'opt-name';
+    name.textContent = mod.name;
+    const size = document.createElement('span');
+    size.className = 'ver';
+    size.textContent = sizeLabel(mod.size);
+    name.appendChild(size);
+    info.appendChild(name);
+    if (mod.description) {
+      const d = document.createElement('div');
+      d.className = 'muted';
+      d.textContent = mod.description;
+      info.appendChild(d);
+    }
+    if (mod.needs) {
+      const n = document.createElement('div');
+      n.className = 'muted needs';
+      n.textContent = 'Also needs: ' + mod.needs;
+      info.appendChild(n);
+    }
+    if (mod.status === 'conflict') {
+      const c = document.createElement('div');
+      c.className = 'needs warn-text';
+      c.textContent = 'You already have ' + mod.conflictWith + '. Two versions of one mod stop Minecraft from starting.';
+      info.appendChild(c);
+    }
+
+    const spec = OPT_BUTTON[mod.status] || OPT_BUTTON.available;
+    const btn = document.createElement('button');
+    btn.textContent = spec.label;
+    btn.className = spec.cls;
+    btn.disabled = !!spec.disabled || optBusy;
+    if (!spec.disabled) btn.addEventListener('click', () => optAction(v.minecraft, mod));
+
+    li.appendChild(info);
+    li.appendChild(btn);
+    el.optList.appendChild(li);
+  }
+}
+
+async function loadOptional() {
+  setOptStatus('working', 'Checking…', 'Looking for optional mods.');
+  const res = await window.api.listOptional();
+  if (!res.ok) {
+    setOptStatus('err', "Couldn't load optional mods", res.error);
+    return;
+  }
+  optLoaded = true;
+  optVersions = res.versions || [];
+  if (!optVersions.some((v) => v.minecraft === optSelected)) {
+    optSelected = optVersions.length ? optVersions[optVersions.length - 1].minecraft : null;
+  }
+  const count = optVersions.reduce((n, v) => n + v.mods.length, 0);
+  setOptStatus('idle', 'Extras you can add',
+    count ? 'Not needed to play. Add what you like, then restart Minecraft.'
+          : 'Nobody has shared an optional mod yet.');
+  renderOptVersions();
+  renderOptList();
+}
+
+async function optAction(minecraft, mod) {
+  if (optBusy) return;
+  optBusy = true;
+  renderOptList();
+  const removing = mod.status === 'installed';
+  setOptStatus('working', (removing ? 'Removing ' : 'Downloading ') + mod.name + '…');
+  const res = removing
+    ? await window.api.removeOptional(minecraft, mod.name)
+    : await window.api.installOptional(minecraft, mod.name);
+  optBusy = false;
+  if (!res.ok) {
+    setOptStatus('err', "Couldn't " + (removing ? 'remove ' : 'add ') + mod.name, res.error);
+    renderOptList();
+    return;
+  }
+  await loadOptional();
+  setOptStatus('ok', removing ? 'Removed ' + mod.name : 'Added ' + mod.name,
+    'Restart Minecraft (pick the fabric-loader-' + minecraft + ' profile) to ' + (removing ? 'unload' : 'use') + ' it.');
+}
+
+el.tabMine.addEventListener('click', () => showTab('mine'));
+el.tabOptional.addEventListener('click', () => showTab('optional'));
+el.optRefreshBtn.addEventListener('click', () => { if (!optBusy) loadOptional(); });
+el.optShareBtn.addEventListener('click', () => window.api.openOptionalPage());
+
 // --- the app updating itself ---------------------------------------------
 
 window.api.onAppUpdate((p) => {
@@ -173,12 +335,15 @@ el.folderBtn.addEventListener('click', () => window.api.openModsFolder());
 
 el.settingsBtn.addEventListener('click', () => {
   el.home.classList.add('hidden');
+  el.optional.classList.add('hidden');
+  el.tabs.classList.add('hidden');
   el.settings.classList.remove('hidden');
 });
 
 el.backBtn.addEventListener('click', () => {
   el.settings.classList.add('hidden');
-  el.home.classList.remove('hidden');
+  el.tabs.classList.remove('hidden');
+  showTab('mine');
 });
 
 el.saveBtn.addEventListener('click', async () => {
@@ -190,7 +355,9 @@ el.saveBtn.addEventListener('click', async () => {
     autoSyncOnLaunch: el.autoSync.checked
   });
   el.settings.classList.add('hidden');
-  el.home.classList.remove('hidden');
+  el.tabs.classList.remove('hidden');
+  showTab('mine');
+  optLoaded = false; // the repo may have changed
   setStatus('idle', 'Saved', 'Settings updated. Press Update to sync.');
 });
 
