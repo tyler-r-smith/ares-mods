@@ -129,17 +129,24 @@ function jarsIn(dir) {
 // Status of one optional jar in one mods folder:
 //   available  - not installed; can install
 //   installed  - installed by this tab and current
-//   update     - installed by this tab, but the repo has a newer file
+//   update     - installed by this tab, but the repo has a newer file. Either
+//                the same name with new bytes, or a new file name (new version)
+//                replacing older jars listed in `replaces`.
 //   present    - the same file is already there but wasn't added by this tab
-//   conflict   - another version of the same mod is already in the folder
+//   conflict   - another version of the same mod, not added by this tab, is
+//                already in the folder
+//   orphan     - (from listOptional only) added by this tab but no longer
+//                shared in the repo; can still be removed
 function statusFor(jar, folder, ledgerForFolder, present) {
   const mine = ledgerForFolder[jar.name];
   const exists = present.includes(jar.name);
   if (mine && exists) return { status: mine.sha === jar.sha ? 'installed' : 'update' };
   if (exists) return { status: 'present' };
   const stem = jarStem(jar.name);
-  const clash = present.find((f) => f !== jar.name && jarStem(f) === stem);
-  if (clash) return { status: 'conflict', conflictWith: clash };
+  const clashes = present.filter((f) => f !== jar.name && jarStem(f) === stem);
+  const notMine = clashes.find((f) => !ledgerForFolder[f]);
+  if (notMine) return { status: 'conflict', conflictWith: notMine };
+  if (clashes.length) return { status: 'update', replaces: clashes };
   return { status: 'available' };
 }
 
@@ -150,18 +157,27 @@ async function listOptional(cfg, folders, ledger) {
     const { jars, readme } = await remoteJars(cfg, folder.mcVersion);
     const mine = ledger[folder.modsDirName] || {};
     const present = jarsIn(folder.modsDir);
-    out.push({
-      minecraft: folder.mcVersion,
-      modsDir: folder.modsDirName,
-      mods: jars.map((jar) => Object.assign(
-        {
-          name: jar.name,
-          size: jar.size,
-          description: (readme.get(jar.name) || {}).description || '',
-          needs: (readme.get(jar.name) || {}).needs || ''
-        },
-        statusFor(jar, folder, mine, present)))
-    });
+    const mods = jars.map((jar) => Object.assign(
+      {
+        name: jar.name,
+        size: jar.size,
+        description: (readme.get(jar.name) || {}).description || '',
+        needs: (readme.get(jar.name) || {}).needs || ''
+      },
+      statusFor(jar, folder, mine, present)));
+
+    // Jars this tab added that the repo no longer shares (and that no listed
+    // update is about to replace) still need a Remove button.
+    const shared = new Set(jars.map((j) => j.name));
+    const replaced = new Set(mods.flatMap((m) => m.replaces || []));
+    for (const name of Object.keys(mine).sort()) {
+      if (shared.has(name) || replaced.has(name) || !present.includes(name)) continue;
+      let size = 0;
+      try { size = fs.statSync(path.join(folder.modsDir, name)).size; } catch (_) { /* ignore */ }
+      mods.push({ name, size, description: '', needs: '', status: 'orphan' });
+    }
+
+    out.push({ minecraft: folder.mcVersion, modsDir: folder.modsDirName, mods });
   }
   return out;
 }
@@ -177,7 +193,7 @@ async function installOptional(cfg, folder, name, ledger) {
 
   const mine = ledger[folder.modsDirName] || (ledger[folder.modsDirName] = {});
   const present = jarsIn(folder.modsDir);
-  const { status, conflictWith } = statusFor(jar, folder, mine, present);
+  const { status, conflictWith, replaces = [] } = statusFor(jar, folder, mine, present);
   if (status === 'conflict') {
     throw new Error('You already have ' + conflictWith + ', another version of this mod. Two copies stop Minecraft from starting.');
   }
@@ -196,15 +212,36 @@ async function installOptional(cfg, folder, name, ledger) {
   const dest = path.join(folder.modsDir, name);
   const tmp = dest + '.part';
   fs.writeFileSync(tmp, bytes);
+
+  // A new version with a new file name: move the old jars out of the way
+  // first (Minecraft only loads *.jar), so the folder never ends up holding
+  // two copies. If any of them is locked, put everything back and stop.
+  const movedAside = [];
+  const undo = () => {
+    for (const m of movedAside.reverse()) {
+      try { fs.renameSync(m.aside, m.file); } catch (_) { /* best effort */ }
+    }
+    try { fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
+  };
   try {
+    for (const old of replaces) {
+      const file = path.join(folder.modsDir, old);
+      const aside = file + '.old';
+      fs.renameSync(file, aside);
+      movedAside.push({ file, aside });
+    }
     fs.renameSync(tmp, dest);
   } catch (e) {
-    try { fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
+    undo();
     if (FILE_IN_USE.has(e.code)) throw new Error('Close Minecraft first, then try again.');
     throw e;
   }
+  for (const m of movedAside) {
+    try { fs.unlinkSync(m.aside); } catch (_) { /* harmless leftover: not a .jar */ }
+  }
+  for (const old of replaces) delete mine[old];
   mine[name] = { sha: jar.sha, installedAt: new Date().toISOString() };
-  return { action: status === 'update' ? 'updated' : 'installed' };
+  return { action: status === 'update' ? 'updated' : 'installed', replaced: replaces };
 }
 
 // Remove a jar this tab installed. Files it didn't install are never touched.

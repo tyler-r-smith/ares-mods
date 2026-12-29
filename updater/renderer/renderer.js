@@ -167,7 +167,8 @@ const OPT_BUTTON = {
   update: { label: 'Update', cls: 'primary' },
   installed: { label: 'Remove', cls: '' },
   present: { label: 'Already added', cls: '', disabled: true },
-  conflict: { label: 'Have another version', cls: '', disabled: true }
+  conflict: { label: 'Have another version', cls: '', disabled: true },
+  orphan: { label: 'Remove', cls: '' }
 };
 
 function setOptStatus(state, title, detail) {
@@ -243,6 +244,18 @@ function renderOptList() {
       c.textContent = 'You already have ' + mod.conflictWith + '. Two versions of one mod stop Minecraft from starting.';
       info.appendChild(c);
     }
+    if (mod.status === 'orphan') {
+      const o = document.createElement('div');
+      o.className = 'muted needs';
+      o.textContent = 'No longer shared. You can remove it.';
+      info.appendChild(o);
+    }
+    if (mod.status === 'update' && mod.replaces && mod.replaces.length) {
+      const r = document.createElement('div');
+      r.className = 'muted needs';
+      r.textContent = 'New version of ' + mod.replaces.join(', ') + '. Updating replaces it.';
+      info.appendChild(r);
+    }
 
     const spec = OPT_BUTTON[mod.status] || OPT_BUTTON.available;
     const btn = document.createElement('button');
@@ -257,12 +270,13 @@ function renderOptList() {
   }
 }
 
+// Returns true if the list loaded.
 async function loadOptional() {
   setOptStatus('working', 'Checking…', 'Looking for optional mods.');
   const res = await window.api.listOptional();
   if (!res.ok) {
     setOptStatus('err', "Couldn't load optional mods", res.error);
-    return;
+    return false;
   }
   optLoaded = true;
   optVersions = res.versions || [];
@@ -275,13 +289,14 @@ async function loadOptional() {
           : 'Nobody has shared an optional mod yet.');
   renderOptVersions();
   renderOptList();
+  return true;
 }
 
 async function optAction(minecraft, mod) {
   if (optBusy) return;
   optBusy = true;
   renderOptList();
-  const removing = mod.status === 'installed';
+  const removing = mod.status === 'installed' || mod.status === 'orphan';
   setOptStatus('working', (removing ? 'Removing ' : 'Downloading ') + mod.name + '…');
   const res = removing
     ? await window.api.removeOptional(minecraft, mod.name)
@@ -292,9 +307,15 @@ async function optAction(minecraft, mod) {
     renderOptList();
     return;
   }
-  await loadOptional();
-  setOptStatus('ok', removing ? 'Removed ' + mod.name : 'Added ' + mod.name,
-    'Restart Minecraft (pick the fabric-loader-' + minecraft + ' profile) to ' + (removing ? 'unload' : 'use') + ' it.');
+  const done = removing ? 'Removed ' + mod.name
+    : (mod.status === 'update' ? 'Updated to ' : 'Added ') + mod.name;
+  const restart = 'Restart Minecraft (pick the fabric-loader-' + minecraft + ' profile) to ' + (removing ? 'unload' : 'use') + ' it.';
+  if (await loadOptional()) {
+    setOptStatus('ok', done, restart);
+  } else {
+    // The action worked; only the refresh failed. Say both.
+    setOptStatus('err', done + ", but the list didn't refresh", restart + ' Press ⟳ to try again.');
+  }
 }
 
 el.tabMine.addEventListener('click', () => showTab('mine'));

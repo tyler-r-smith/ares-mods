@@ -138,6 +138,10 @@ they want with **Install**, **Update** or **Remove**.
 - Downloads are checked against GitHub's file hash before they are saved.
 - **Remove** only deletes jars the app installed from this tab. It tracks
   them in a separate `optional.json` file.
+- A new version with a new file name (`zoom-1.0.jar` → `zoom-1.1.jar`) shows
+  as **Update** and replaces the old jar. If Minecraft is open, nothing is changed.
+- A mod that's been removed from the repo stays listed with a **Remove** button
+  until the person removes it.
 - If a different version of the same mod is already in the mods folder, the
   install is blocked, because two copies of one mod stop Minecraft from starting.
 - When several Minecraft versions are set up, a version picker appears.
