@@ -7,4 +7,4 @@ See the [optional mods guide](../README.md) for how to download and share.
 ## Mods in this folder
 | Jar | What it does | Also needs |
 |---|---|---|
-| _none yet: be the first to add one!_ | | |
+| `minecraftmods-0.6.1.jar` | ONLACAT100S KIT MOD: `/mikit <type>` gives a full PvP kit (crystal, sword, axe, mace, elytra mace and more). Also has a durability HUD, a `/dummy` training dummy, and a fight summary. Kits work in singleplayer, or for ops on a server. | Fabric API |
