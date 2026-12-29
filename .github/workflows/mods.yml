@@ -1,10 +1,8 @@
-# Checks the mods list on every pull request. Once merged to main, copies the
-# list and any new jars to the releases the Ares Mods app reads.
+# When a change to the mods list is merged to main, copies the list and any new
+# jars to the releases the Ares Mods app reads. tests.yml checks it before that.
 name: Mods
 
 on:
-  pull_request:
-    paths: ['mods/**', '.github/scripts/publish_mods.py', '.github/workflows/mods.yml']
   push:
     branches: [main]
     paths: ['mods/**', '.github/scripts/publish_mods.py', '.github/workflows/mods.yml']
@@ -14,18 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 .github/scripts/publish_mods.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-
   publish:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
       group: publish-mods
